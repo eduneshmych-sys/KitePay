@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+
+- Keep all balance mutations behind authenticated server functions calling service-only database operations, because clients must never alter balances directly.
+- Treat all current wallet funds and transactions as demo-only, because licensed payment-provider connections are not yet present.
