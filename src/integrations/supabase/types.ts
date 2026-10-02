@@ -124,6 +124,7 @@ export type Database = {
           p_full_name?: string
           p_phone?: string
           p_preferred_currency?: string
+          p_user_id: string
         }
         Returns: undefined
       }
@@ -135,6 +136,7 @@ export type Database = {
           p_kind: string
           p_source_amount: number
           p_source_currency: string
+          p_user_id: string
         }
         Returns: string
       }
