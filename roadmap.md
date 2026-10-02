@@ -1,7 +1,11 @@
-# Karamu wallet roadmap
-- [x] Dashboard design (sandbox data)
-- [ ] Enable Cloud: accounts, profiles, KYC flow
-- [ ] Ledger-backed wallets & transaction history (server-side only)
-- [ ] Send / receive / deposit / withdraw / convert / lock (sandbox providers)
+# KitePay wallet roadmap
+- [x] Responsive wallet dashboard
+- [x] Cloud accounts, profiles, and secure customer data
+- [x] Ledger-backed demo wallets and transaction history
+- [x] Send, receive, deposit, withdraw, and convert demo funds
+- [x] Live reference exchange rates
+- [ ] Identity verification flow
+- [ ] Savings goals
+- [ ] Cards
 - [ ] Admin dashboard
-- [ ] M-Pesa + bank integrations (needs licensed partner credentials)
+- [ ] M-Pesa and bank integrations (requires licensed partner credentials)
