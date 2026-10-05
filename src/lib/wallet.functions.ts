@@ -43,7 +43,18 @@ export const performWalletAction = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (["send", "receive"].includes(data.kind) && !data.counterparty) throw new Error("Enter a recipient or sender");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: transactionId, error } = await supabaseAdmin.rpc("perform_wallet_action", { p_user_id: context.userId, p_kind: data.kind, p_source_currency: data.sourceCurrency, p_source_amount: data.sourceAmount, p_destination_currency: data.destinationCurrency ?? undefined, p_destination_amount: data.destinationAmount ?? undefined, p_counterparty: data.counterparty ?? undefined });
+    const optionalArgs = {
+      ...(data.destinationCurrency ? { p_destination_currency: data.destinationCurrency } : {}),
+      ...(data.destinationAmount ? { p_destination_amount: data.destinationAmount } : {}),
+      ...(data.counterparty ? { p_counterparty: data.counterparty } : {}),
+    };
+    const { data: transactionId, error } = await supabaseAdmin.rpc("perform_wallet_action", {
+      p_user_id: context.userId,
+      p_kind: data.kind,
+      p_source_currency: data.sourceCurrency,
+      p_source_amount: data.sourceAmount,
+      ...optionalArgs,
+    });
     if (error) throw new Error(error.message.includes("Insufficient") ? "Insufficient balance" : error.message);
     return { transactionId };
   });
