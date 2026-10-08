@@ -7,7 +7,7 @@ export function KitePayShell({ children, title, subtitle }: { children: ReactNod
     <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-28 pt-5 sm:px-6 lg:pb-10">
       <header className="mb-7 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5"><span className="grid size-10 place-items-center rounded-lg bg-primary font-display text-base font-bold text-primary-foreground">K</span><span><strong className="block font-display text-lg">KitePay</strong><span className="block text-xs text-muted-foreground">Multi-currency wallet</span></span></Link>
-        <span className="rounded-md border border-border bg-card px-2 py-1 text-[10px] font-semibold uppercase text-muted-foreground">Demo funds</span>
+       
       </header>
       {title && <div className="mb-6"><h1 className="font-display text-2xl font-semibold">{title}</h1>{subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}</div>}
       {children}
