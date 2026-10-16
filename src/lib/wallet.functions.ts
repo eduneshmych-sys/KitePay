@@ -63,10 +63,11 @@ export const getExchangeRate = createServerFn({ method: "GET" })
   .inputValidator((input) => z.object({ from: currency, to: currency }).parse(input))
   .handler(async ({ data }) => {
     if (data.from === data.to) return { rate: 1, fetchedAt: new Date().toISOString() };
-    const response = await fetch(`https://api.frankfurter.app/latest?from=${data.from}&to=${data.to}`);
+    // Free, keyless provider (ExchangeRate-API open access), updated daily, supports KES.
+    const response = await fetch(`https://open.er-api.com/v6/latest/${data.from}`);
     if (!response.ok) throw new Error("Live rates are temporarily unavailable");
-    const json = await response.json() as { rates?: Record<string, number>; date?: string };
+    const json = await response.json() as { result?: string; rates?: Record<string, number>; time_last_update_utc?: string };
     const rate = json.rates?.[data.to];
-    if (!rate || rate <= 0) throw new Error("Live rates are temporarily unavailable");
-    return { rate, fetchedAt: json.date ?? new Date().toISOString() };
+    if (json.result !== "success" || !rate || rate <= 0) throw new Error("Live rates are temporarily unavailable");
+    return { rate, fetchedAt: json.time_last_update_utc ?? new Date().toISOString() };
   });
