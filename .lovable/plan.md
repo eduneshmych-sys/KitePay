@@ -22,5 +22,5 @@
 - Do not silently convert currencies. Reject unsupported pairs until Wealthora’s supported-currency contract and any conversion/fee rules are known.
 
 ## Blockers before implementation
-- Wealthora API documentation or project access showing deployed endpoint URLs, authentication/signing, identity mapping, supported currencies, response/transfer states, webhook format, and idempotency behavior.
+- Wealthora is not currently accessible in this workspace, despite the access selection. Share the project into this workspace or provide its API documentation, including deployed endpoint URLs, authentication/signing, identity mapping, supported currencies, response/transfer states, webhook format, and idempotency behavior.
 - A designated administrator identity/access rule before building administrative reconciliation controls.

@@ -9,3 +9,4 @@
 - [ ] Cards
 - [ ] Admin dashboard
 - [ ] M-Pesa and bank integrations (requires licensed partner credentials)
+- [ ] Wealthora AI integration (inspect API contract, build guarded transfer flows, and verify release gates)
