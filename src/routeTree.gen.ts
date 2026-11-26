@@ -17,6 +17,7 @@ import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedInvestRouteImport } from './routes/_authenticated.invest'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
 import { Route as AuthenticatedActionKindRouteImport } from './routes/_authenticated.action.$kind'
+import { Route as ApiPublicWealthoraWebhookRouteImport } from './routes/api/public/wealthora/webhook'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -57,6 +58,12 @@ const AuthenticatedActionKindRoute = AuthenticatedActionKindRouteImport.update({
   path: '/action/$kind',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicWealthoraWebhookRoute =
+  ApiPublicWealthoraWebhookRouteImport.update({
+    id: '/api/public/wealthora/webhook',
+    path: '/api/public/wealthora/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/invest': typeof AuthenticatedInvestRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/action/$kind': typeof AuthenticatedActionKindRoute
+  '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -75,6 +83,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/': typeof AuthenticatedIndexRoute
   '/action/$kind': typeof AuthenticatedActionKindRoute
+  '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,6 +95,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/action/$kind': typeof AuthenticatedActionKindRoute
+  '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/invest'
     | '/profile'
     | '/action/$kind'
+    | '/api/public/wealthora/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/'
     | '/action/$kind'
+    | '/api/public/wealthora/webhook'
   id:
     | '__root__'
     | '/_authenticated'
@@ -116,12 +128,14 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/'
     | '/_authenticated/action/$kind'
+    | '/api/public/wealthora/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicWealthoraWebhookRoute: typeof ApiPublicWealthoraWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -182,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedActionKindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/wealthora/webhook': {
+      id: '/api/public/wealthora/webhook'
+      path: '/api/public/wealthora/webhook'
+      fullPath: '/api/public/wealthora/webhook'
+      preLoaderRoute: typeof ApiPublicWealthoraWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -208,6 +229,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicWealthoraWebhookRoute: ApiPublicWealthoraWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

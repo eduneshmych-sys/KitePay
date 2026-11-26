@@ -2,7 +2,7 @@
 
 ## Status
 
-This is a readiness record, not a completed live integration. The Wealthora public site (`https://wealthoraai.lovable.app/`) is not assumed to be an API. No API specification or accessible Wealthora project was available during this implementation. Investment transfers are therefore disabled, and no external requests, wallet reservations, or balance changes are made by the Invest screen.
+This is a readiness record, not a completed live integration. The Wealthora public site (`https://wealthoraai.lovable.app/`) is not assumed to be an API. No API specification or accessible Wealthora project was available during this implementation. Investment transfers are therefore disabled, and no external requests, wallet reservations, or balance changes are made by the Invest screen or the new API operations.
 
 ## KitePay system inspected
 
@@ -27,12 +27,22 @@ Before wiring server-to-server calls, obtain the deployed API base URL and exact
 
 Do not substitute the public Wealthora website URL for the API base. Do not guess endpoint paths or claim provider confirmation based on an HTTP response that is not defined by the contract.
 
+## Implemented secure API scaffolding
+
+- Authenticated server functions now define the KitePay-side operations for connection status, customer verification, account details, deposit initiation, withdrawal requests, and transfer status. Every function requires a signed-in KitePay account; user IDs, balances, and provider credentials are not accepted from the browser.
+- Transfer inputs are validated against KitePay's existing USD, KES, EUR, and GBP wallets, positive bounded amounts, UUID idempotency keys, and bounded transfer references. Unknown fields are rejected.
+- The external webhook URL is `POST /api/public/wealthora/webhook`. It currently returns HTTP 503 without reading or processing the body; it cannot acknowledge events, write data, or move funds until the official signature and payload format are confirmed.
+- All outbound operations fail closed with `WEALTHORA_CONTRACT_REQUIRED`. No provider API path, credential format, signature rule, currency support, or payload has been guessed.
+- No database schema or credentials were added. The app has no durable transfer reservation/idempotency records yet, so no request can alter wallets or transaction history.
+
+These are guarded API surfaces, not a live Wealthora connection. Do not describe the integration as connected until the official contract is supplied, implemented, and verified end-to-end.
+
 ## Planned KitePay endpoints and server work
 
-These are proposed implementation boundaries, not deployed endpoints:
+The following work remains after the provider contract is supplied:
 
-- Authenticated KitePay server functions for verification, account retrieval, deposit initiation, and transfer status.
-- A signed callback route at `POST /api/public/wealthora/webhook`; its public URL is only available after implementation and publication.
+- Connect the existing authenticated server-function stubs to documented verification, account, deposit, withdrawal, and transfer-status endpoints.
+- Implement the callback's documented signature, timestamp, event validation, replay prevention, and idempotent processing at `POST /api/public/wealthora/webhook`. The route currently rejects all requests with HTTP 503; do not configure Wealthora to call it yet.
 - Server-side reservation, finalize, and release operations using a durable transfer reference, idempotency, and transaction locking.
 - Reconciliation that finds stale pending transfers and records confirmed, failed, reversed, or exception states without unrestricted balance editing.
 
@@ -48,8 +58,8 @@ No Wealthora secrets are configured. Determine exact secret names and formats fr
 
 1. Make the Wealthora project accessible to this workspace or provide its official API documentation and test credentials.
 2. Confirm identity mapping, endpoint authentication, supported currencies, settlement semantics, idempotency, callback signatures, and reversal behavior.
-3. Add the minimum database structures and server handlers, then publish the callback route before configuring its provider URL and shared secret.
+3. Add the minimum database structures and server handlers, then publish the verified callback implementation before configuring its provider URL and shared secret.
 4. Test success, rejected identity, unsupported currency, insufficient funds, duplicate and expired requests, timeouts, delayed/out-of-order callbacks, reversals, and concurrent transfers against both applications.
 5. Verify every transfer from both applications' ledgers and the reconciliation view. Do not enable live money movement until all checks and applicable regulatory approvals are complete.
 
-Administrative reconciliation controls also require a verified admin access rule; none currently exists in KitePay. M-Pesa funding and withdrawal remain out of scope until an existing licensed-provider integration is found or supplied.
+Administrative reconciliation controls also require a verified admin access rule; none currently exists in KitePay. M-Pesa funding and withdrawal remain out of scope until an existing licensed-provider integration is found or supplied. The backend has no standard rate-limiting primitive; do not add a one-off limiter until its reliability tradeoffs are approved.
