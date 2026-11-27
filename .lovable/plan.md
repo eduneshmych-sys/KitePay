@@ -18,4 +18,4 @@ Strengthen the existing KitePay backend for customer wallets and approved partne
 ## Technical details
 - New public tables require grants before RLS/policies in the same migration. Use worker-compatible Web Crypto and database-backed state; no in-memory rate limits or Node-only packages.
 - Existing wallet balances and transactions are demo-only. Preserve them as such; do not convert them into real funds or silently seed production partner credentials.
-- Initial administrator assignment is held pending the user’s authorized account email. Wealthora-specific endpoint wiring, signing rules, currencies, callbacks, and settlement remain blocked on its official API contract and test credentials.
+- The user has identified the intended initial administrator; verify that KitePay account exists before granting the role. Wealthora-specific endpoint wiring, signing rules, currencies, callbacks, and settlement remain blocked on its official API contract and test credentials.
