@@ -17,7 +17,13 @@ import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedInvestRouteImport } from './routes/_authenticated.invest'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
 import { Route as AuthenticatedActionKindRouteImport } from './routes/_authenticated.action.$kind'
+import { Route as ApiPublicV1HealthRouteImport } from './routes/api/public/v1/health'
+import { Route as ApiPublicV1TransfersRouteImport } from './routes/api/public/v1/transfers'
 import { Route as ApiPublicWealthoraWebhookRouteImport } from './routes/api/public/wealthora/webhook'
+import { Route as ApiPublicV1CustomersLinkRouteImport } from './routes/api/public/v1/customers.link'
+import { Route as ApiPublicV1TransfersReferenceRouteImport } from './routes/api/public/v1/transfers.$reference'
+import { Route as ApiPublicV1CustomersExternalCustomerIdTransactionsRouteImport } from './routes/api/public/v1/customers.$externalCustomerId.transactions'
+import { Route as ApiPublicV1CustomersExternalCustomerIdWalletsRouteImport } from './routes/api/public/v1/customers.$externalCustomerId.wallets'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -58,10 +64,44 @@ const AuthenticatedActionKindRoute = AuthenticatedActionKindRouteImport.update({
   path: '/action/$kind',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicV1HealthRoute = ApiPublicV1HealthRouteImport.update({
+  id: '/api/public/v1/health',
+  path: '/api/public/v1/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1TransfersRoute = ApiPublicV1TransfersRouteImport.update({
+  id: '/api/public/v1/transfers',
+  path: '/api/public/v1/transfers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWealthoraWebhookRoute =
   ApiPublicWealthoraWebhookRouteImport.update({
     id: '/api/public/wealthora/webhook',
     path: '/api/public/wealthora/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1CustomersLinkRoute =
+  ApiPublicV1CustomersLinkRouteImport.update({
+    id: '/api/public/v1/customers/link',
+    path: '/api/public/v1/customers/link',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1TransfersReferenceRoute =
+  ApiPublicV1TransfersReferenceRouteImport.update({
+    id: '/$reference',
+    path: '/$reference',
+    getParentRoute: () => ApiPublicV1TransfersRoute,
+  } as any)
+const ApiPublicV1CustomersExternalCustomerIdTransactionsRoute =
+  ApiPublicV1CustomersExternalCustomerIdTransactionsRouteImport.update({
+    id: '/api/public/v1/customers/$externalCustomerId/transactions',
+    path: '/api/public/v1/customers/$externalCustomerId/transactions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicV1CustomersExternalCustomerIdWalletsRoute =
+  ApiPublicV1CustomersExternalCustomerIdWalletsRouteImport.update({
+    id: '/api/public/v1/customers/$externalCustomerId/wallets',
+    path: '/api/public/v1/customers/$externalCustomerId/wallets',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -73,7 +113,13 @@ export interface FileRoutesByFullPath {
   '/invest': typeof AuthenticatedInvestRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/action/$kind': typeof AuthenticatedActionKindRoute
+  '/api/public/v1/health': typeof ApiPublicV1HealthRoute
+  '/api/public/v1/transfers': typeof ApiPublicV1TransfersRouteWithChildren
   '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
+  '/api/public/v1/customers/link': typeof ApiPublicV1CustomersLinkRoute
+  '/api/public/v1/transfers/$reference': typeof ApiPublicV1TransfersReferenceRoute
+  '/api/public/v1/customers/$externalCustomerId/transactions': typeof ApiPublicV1CustomersExternalCustomerIdTransactionsRoute
+  '/api/public/v1/customers/$externalCustomerId/wallets': typeof ApiPublicV1CustomersExternalCustomerIdWalletsRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -83,7 +129,13 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/': typeof AuthenticatedIndexRoute
   '/action/$kind': typeof AuthenticatedActionKindRoute
+  '/api/public/v1/health': typeof ApiPublicV1HealthRoute
+  '/api/public/v1/transfers': typeof ApiPublicV1TransfersRouteWithChildren
   '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
+  '/api/public/v1/customers/link': typeof ApiPublicV1CustomersLinkRoute
+  '/api/public/v1/transfers/$reference': typeof ApiPublicV1TransfersReferenceRoute
+  '/api/public/v1/customers/$externalCustomerId/transactions': typeof ApiPublicV1CustomersExternalCustomerIdTransactionsRoute
+  '/api/public/v1/customers/$externalCustomerId/wallets': typeof ApiPublicV1CustomersExternalCustomerIdWalletsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,7 +147,13 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/action/$kind': typeof AuthenticatedActionKindRoute
+  '/api/public/v1/health': typeof ApiPublicV1HealthRoute
+  '/api/public/v1/transfers': typeof ApiPublicV1TransfersRouteWithChildren
   '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
+  '/api/public/v1/customers/link': typeof ApiPublicV1CustomersLinkRoute
+  '/api/public/v1/transfers/$reference': typeof ApiPublicV1TransfersReferenceRoute
+  '/api/public/v1/customers/$externalCustomerId/transactions': typeof ApiPublicV1CustomersExternalCustomerIdTransactionsRoute
+  '/api/public/v1/customers/$externalCustomerId/wallets': typeof ApiPublicV1CustomersExternalCustomerIdWalletsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,7 +165,13 @@ export interface FileRouteTypes {
     | '/invest'
     | '/profile'
     | '/action/$kind'
+    | '/api/public/v1/health'
+    | '/api/public/v1/transfers'
     | '/api/public/wealthora/webhook'
+    | '/api/public/v1/customers/link'
+    | '/api/public/v1/transfers/$reference'
+    | '/api/public/v1/customers/$externalCustomerId/transactions'
+    | '/api/public/v1/customers/$externalCustomerId/wallets'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -117,7 +181,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/'
     | '/action/$kind'
+    | '/api/public/v1/health'
+    | '/api/public/v1/transfers'
     | '/api/public/wealthora/webhook'
+    | '/api/public/v1/customers/link'
+    | '/api/public/v1/transfers/$reference'
+    | '/api/public/v1/customers/$externalCustomerId/transactions'
+    | '/api/public/v1/customers/$externalCustomerId/wallets'
   id:
     | '__root__'
     | '/_authenticated'
@@ -128,14 +198,25 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/'
     | '/_authenticated/action/$kind'
+    | '/api/public/v1/health'
+    | '/api/public/v1/transfers'
     | '/api/public/wealthora/webhook'
+    | '/api/public/v1/customers/link'
+    | '/api/public/v1/transfers/$reference'
+    | '/api/public/v1/customers/$externalCustomerId/transactions'
+    | '/api/public/v1/customers/$externalCustomerId/wallets'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicV1HealthRoute: typeof ApiPublicV1HealthRoute
+  ApiPublicV1TransfersRoute: typeof ApiPublicV1TransfersRouteWithChildren
   ApiPublicWealthoraWebhookRoute: typeof ApiPublicWealthoraWebhookRoute
+  ApiPublicV1CustomersLinkRoute: typeof ApiPublicV1CustomersLinkRoute
+  ApiPublicV1CustomersExternalCustomerIdTransactionsRoute: typeof ApiPublicV1CustomersExternalCustomerIdTransactionsRoute
+  ApiPublicV1CustomersExternalCustomerIdWalletsRoute: typeof ApiPublicV1CustomersExternalCustomerIdWalletsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -196,11 +277,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedActionKindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/v1/health': {
+      id: '/api/public/v1/health'
+      path: '/api/public/v1/health'
+      fullPath: '/api/public/v1/health'
+      preLoaderRoute: typeof ApiPublicV1HealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/transfers': {
+      id: '/api/public/v1/transfers'
+      path: '/api/public/v1/transfers'
+      fullPath: '/api/public/v1/transfers'
+      preLoaderRoute: typeof ApiPublicV1TransfersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/wealthora/webhook': {
       id: '/api/public/wealthora/webhook'
       path: '/api/public/wealthora/webhook'
       fullPath: '/api/public/wealthora/webhook'
       preLoaderRoute: typeof ApiPublicWealthoraWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/customers/link': {
+      id: '/api/public/v1/customers/link'
+      path: '/api/public/v1/customers/link'
+      fullPath: '/api/public/v1/customers/link'
+      preLoaderRoute: typeof ApiPublicV1CustomersLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/transfers/$reference': {
+      id: '/api/public/v1/transfers/$reference'
+      path: '/$reference'
+      fullPath: '/api/public/v1/transfers/$reference'
+      preLoaderRoute: typeof ApiPublicV1TransfersReferenceRouteImport
+      parentRoute: typeof ApiPublicV1TransfersRoute
+    }
+    '/api/public/v1/customers/$externalCustomerId/transactions': {
+      id: '/api/public/v1/customers/$externalCustomerId/transactions'
+      path: '/api/public/v1/customers/$externalCustomerId/transactions'
+      fullPath: '/api/public/v1/customers/$externalCustomerId/transactions'
+      preLoaderRoute: typeof ApiPublicV1CustomersExternalCustomerIdTransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/customers/$externalCustomerId/wallets': {
+      id: '/api/public/v1/customers/$externalCustomerId/wallets'
+      path: '/api/public/v1/customers/$externalCustomerId/wallets'
+      fullPath: '/api/public/v1/customers/$externalCustomerId/wallets'
+      preLoaderRoute: typeof ApiPublicV1CustomersExternalCustomerIdWalletsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -225,11 +348,29 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicV1TransfersRouteChildren {
+  ApiPublicV1TransfersReferenceRoute: typeof ApiPublicV1TransfersReferenceRoute
+}
+
+const ApiPublicV1TransfersRouteChildren: ApiPublicV1TransfersRouteChildren = {
+  ApiPublicV1TransfersReferenceRoute: ApiPublicV1TransfersReferenceRoute,
+}
+
+const ApiPublicV1TransfersRouteWithChildren =
+  ApiPublicV1TransfersRoute._addFileChildren(ApiPublicV1TransfersRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicV1HealthRoute: ApiPublicV1HealthRoute,
+  ApiPublicV1TransfersRoute: ApiPublicV1TransfersRouteWithChildren,
   ApiPublicWealthoraWebhookRoute: ApiPublicWealthoraWebhookRoute,
+  ApiPublicV1CustomersLinkRoute: ApiPublicV1CustomersLinkRoute,
+  ApiPublicV1CustomersExternalCustomerIdTransactionsRoute:
+    ApiPublicV1CustomersExternalCustomerIdTransactionsRoute,
+  ApiPublicV1CustomersExternalCustomerIdWalletsRoute:
+    ApiPublicV1CustomersExternalCustomerIdWalletsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
