@@ -25,6 +25,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           created_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           user_id: string | null
           wallet_id: string | null
         }
+        ComputedFields: never
         Insert: {
           account_kind: string
           code: string
@@ -95,6 +97,7 @@ export type Database = {
           id: string
           ledger_transaction_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
@@ -139,6 +142,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -171,6 +175,7 @@ export type Database = {
           request_id: string
           status_code: number
         }
+        ComputedFields: never
         Insert: {
           body_sha256?: string | null
           created_at?: string
@@ -228,6 +233,7 @@ export type Database = {
           revoked_at: string | null
           scopes: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -274,6 +280,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           external_customer_id: string
@@ -312,6 +319,7 @@ export type Database = {
           used_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -348,6 +356,7 @@ export type Database = {
           id: string
           nonce: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credential_id: string
@@ -388,6 +397,7 @@ export type Database = {
           user_id: string
           wallet_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -446,11 +456,12 @@ export type Database = {
           last_http_status: number | null
           next_attempt_at: string
           partner_id: string
-          payload: Json
+          payload: NonNullable<Json>
           status: string
           subscription_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           created_at?: string
@@ -461,7 +472,7 @@ export type Database = {
           last_http_status?: number | null
           next_attempt_at?: string
           partner_id: string
-          payload: Json
+          payload: NonNullable<Json>
           status?: string
           subscription_id: string
           updated_at?: string
@@ -476,7 +487,7 @@ export type Database = {
           last_http_status?: number | null
           next_attempt_at?: string
           partner_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status?: string
           subscription_id?: string
           updated_at?: string
@@ -511,6 +522,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           callback_url: string
           created_at?: string
@@ -555,6 +567,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country?: string
           created_at?: string
@@ -590,6 +603,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           counterparty?: string | null
           created_at?: string
@@ -635,6 +649,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -660,6 +675,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
