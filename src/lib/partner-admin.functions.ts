@@ -1,16 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { partnerScopeSchema } from "@/lib/partner-api.schemas";
 import { createPartnerCredential, sha256Hex } from "@/lib/partner-api.security";
 
-const partnerIdInput = z.object({ partnerId: z.string().uuid() }).strict();
 const roleStatusInput = z.object({ id: z.string().uuid(), status: z.enum(["pending", "active", "suspended"]) }).strict();
 
-async function assertAdmin(supabase: Parameters<Parameters<typeof requireSupabaseAuth>[0]>[0] extends never ? never : unknown, userId: string): Promise<void> {
-  const typedSupabase = supabase as { rpc: (name: "has_role", args: { _user_id: string; _role: string }) => Promise<{ data: boolean | null; error: unknown }> };
-  const { data, error } = await typedSupabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+async function assertAdmin(supabase: SupabaseClient<Database>, userId: string): Promise<void> {
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error || data !== true) throw new Error("Administrator access required.");
 }
 
@@ -210,5 +210,3 @@ export const getPartnerAdminConstants = createServerFn({ method: "GET" })
       unavailableReason: "Rate-limit protection is awaiting approval before partner access is enabled.",
     };
   });
-
-export const createPartnerIdInput = partnerIdInput;

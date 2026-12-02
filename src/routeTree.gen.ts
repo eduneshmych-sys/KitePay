@@ -17,6 +17,7 @@ import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedInvestRouteImport } from './routes/_authenticated.invest'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
 import { Route as AuthenticatedActionKindRouteImport } from './routes/_authenticated.action.$kind'
+import { Route as AuthenticatedAdminPartnersRouteImport } from './routes/_authenticated.admin.partners'
 import { Route as ApiPublicV1HealthRouteImport } from './routes/api/public/v1/health'
 import { Route as ApiPublicV1TransfersRouteImport } from './routes/api/public/v1/transfers'
 import { Route as ApiPublicWealthoraWebhookRouteImport } from './routes/api/public/wealthora/webhook'
@@ -64,6 +65,12 @@ const AuthenticatedActionKindRoute = AuthenticatedActionKindRouteImport.update({
   path: '/action/$kind',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminPartnersRoute =
+  AuthenticatedAdminPartnersRouteImport.update({
+    id: '/admin/partners',
+    path: '/admin/partners',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicV1HealthRoute = ApiPublicV1HealthRouteImport.update({
   id: '/api/public/v1/health',
   path: '/api/public/v1/health',
@@ -113,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/invest': typeof AuthenticatedInvestRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/action/$kind': typeof AuthenticatedActionKindRoute
+  '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/api/public/v1/health': typeof ApiPublicV1HealthRoute
   '/api/public/v1/transfers': typeof ApiPublicV1TransfersRouteWithChildren
   '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
@@ -129,6 +137,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/': typeof AuthenticatedIndexRoute
   '/action/$kind': typeof AuthenticatedActionKindRoute
+  '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/api/public/v1/health': typeof ApiPublicV1HealthRoute
   '/api/public/v1/transfers': typeof ApiPublicV1TransfersRouteWithChildren
   '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
@@ -147,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/action/$kind': typeof AuthenticatedActionKindRoute
+  '/_authenticated/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/api/public/v1/health': typeof ApiPublicV1HealthRoute
   '/api/public/v1/transfers': typeof ApiPublicV1TransfersRouteWithChildren
   '/api/public/wealthora/webhook': typeof ApiPublicWealthoraWebhookRoute
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/invest'
     | '/profile'
     | '/action/$kind'
+    | '/admin/partners'
     | '/api/public/v1/health'
     | '/api/public/v1/transfers'
     | '/api/public/wealthora/webhook'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/'
     | '/action/$kind'
+    | '/admin/partners'
     | '/api/public/v1/health'
     | '/api/public/v1/transfers'
     | '/api/public/wealthora/webhook'
@@ -198,6 +210,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/'
     | '/_authenticated/action/$kind'
+    | '/_authenticated/admin/partners'
     | '/api/public/v1/health'
     | '/api/public/v1/transfers'
     | '/api/public/wealthora/webhook'
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedActionKindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/partners': {
+      id: '/_authenticated/admin/partners'
+      path: '/admin/partners'
+      fullPath: '/admin/partners'
+      preLoaderRoute: typeof AuthenticatedAdminPartnersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/v1/health': {
       id: '/api/public/v1/health'
       path: '/api/public/v1/health'
@@ -335,6 +355,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedActionKindRoute: typeof AuthenticatedActionKindRoute
+  AuthenticatedAdminPartnersRoute: typeof AuthenticatedAdminPartnersRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -343,6 +364,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedActionKindRoute: AuthenticatedActionKindRoute,
+  AuthenticatedAdminPartnersRoute: AuthenticatedAdminPartnersRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

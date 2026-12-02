@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createOneTimeLinkCode, sha256Hex } from "@/lib/partner-api.security";
 import {
   WEALTHORA_CONTRACT_REQUIRED,
   wealthoraTransferIntentSchema,
@@ -18,13 +19,59 @@ function unavailable(operation: string) {
 
 export const getWealthoraIntegrationStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: partner, error: partnerError } = await supabaseAdmin
+      .from("integration_partners")
+      .select("id, status")
+      .eq("slug", "wealthora-ai")
+      .maybeSingle();
+    if (partnerError) throw new Error("Wealthora connection status is unavailable.");
+    const { data: link, error: linkError } = partner
+      ? await supabaseAdmin.from("partner_customer_links").select("id").eq("partner_id", partner.id).eq("user_id", context.userId).eq("status", "active").maybeSingle()
+      : { data: null, error: null };
+    if (linkError) throw new Error("Wealthora connection status is unavailable.");
     return {
-      connected: false,
+      connected: Boolean(partner?.status === "active" && link),
+      partnerConfigured: Boolean(partner),
       transfersEnabled: false,
       ...WEALTHORA_CONTRACT_REQUIRED,
     };
+  });
+
+export const createWealthoraLinkCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: partner, error: partnerError } = await supabaseAdmin
+      .from("integration_partners")
+      .select("id, status")
+      .eq("slug", "wealthora-ai")
+      .maybeSingle();
+    if (partnerError) throw new Error("A Wealthora link code could not be created.");
+    if (!partner || partner.status !== "active") {
+      return { ok: false as const, code: "WEALTHORA_PARTNER_NOT_READY", message: "Wealthora account linking is not available yet." };
+    }
+
+    const { error: invalidateError } = await supabaseAdmin.from("partner_link_codes")
+      .update({ used_at: new Date().toISOString() })
+      .eq("partner_id", partner.id)
+      .eq("user_id", context.userId)
+      .is("used_at", null);
+    if (invalidateError) throw new Error("A Wealthora link code could not be created.");
+
+    const code = createOneTimeLinkCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const { error: insertError } = await supabaseAdmin.from("partner_link_codes").insert({
+      partner_id: partner.id,
+      user_id: context.userId,
+      code_hash: await sha256Hex(code),
+      expires_at: expiresAt,
+    });
+    if (insertError) throw new Error("A Wealthora link code could not be created.");
+    return { ok: true as const, code, expiresAt };
   });
 
 export const verifyWealthoraCustomer = createServerFn({ method: "POST" })
