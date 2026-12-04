@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { partnerScopeSchema } from "@/lib/partner-api.schemas";
+import { PARTNER_API_DISABLED_REASON, PARTNER_API_ENABLED } from "@/lib/partner-api.policy";
 import { createPartnerCredential, sha256Hex } from "@/lib/partner-api.security";
 
 const roleStatusInput = z.object({ id: z.string().uuid(), status: z.enum(["pending", "active", "suspended"]) }).strict();
@@ -206,7 +207,7 @@ export const getPartnerAdminConstants = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     return {
       scopes: ["identity:link", "wallets:read", "transactions:read", "transfers:request", "transfers:read", "webhooks:manage"],
-      partnerApiAvailable: false,
-      unavailableReason: "Rate-limit protection is awaiting approval before partner access is enabled.",
+      partnerApiAvailable: PARTNER_API_ENABLED,
+      unavailableReason: PARTNER_API_DISABLED_REASON,
     };
   });

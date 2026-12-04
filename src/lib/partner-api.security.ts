@@ -1,5 +1,11 @@
 const encoder = new TextEncoder();
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 export type PartnerCanonicalRequest = {
   method: string;
   pathname: string;
@@ -53,7 +59,7 @@ export async function signPartnerRequest(secret: string, canonicalRequest: strin
     false,
     ["sign"],
   );
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(canonicalRequest));
+  const signature = await crypto.subtle.sign("HMAC", key, toArrayBuffer(encoder.encode(canonicalRequest)));
   return bytesToHex(new Uint8Array(signature));
 }
 
@@ -72,7 +78,7 @@ export async function verifyPartnerRequestSignature(
       false,
       ["verify"],
     );
-    return await crypto.subtle.verify("HMAC", key, signature, encoder.encode(canonicalRequest));
+    return await crypto.subtle.verify("HMAC", key, toArrayBuffer(signature), toArrayBuffer(encoder.encode(canonicalRequest)));
   } catch {
     return false;
   }

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PARTNER_API_DISABLED_REASON, PARTNER_API_ENABLED } from "@/lib/partner-api.policy";
 
 export const Route = createFileRoute("/api/public/v1/health")({
   server: {
@@ -7,8 +8,9 @@ export const Route = createFileRoute("/api/public/v1/health")({
         {
           status: "ok",
           apiVersion: "1",
-          partnerOperationsEnabled: false,
-          blockedReason: "RATE_LIMITING_REVIEW_REQUIRED",
+          partnerOperationsEnabled: PARTNER_API_ENABLED,
+          blockedReason: PARTNER_API_ENABLED ? null : "RATE_LIMITING_REVIEW_REQUIRED",
+          message: PARTNER_API_ENABLED ? "Partner API is enabled." : PARTNER_API_DISABLED_REASON,
         },
         { headers: { "Cache-Control": "no-store" } },
       ),

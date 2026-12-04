@@ -7,6 +7,12 @@ type AdminClient = SupabaseClient<Database>;
 const encoder = new TextEncoder();
 const MAX_ATTEMPTS = 8;
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -35,7 +41,7 @@ export async function generateWebhookSecret(): Promise<string> {
 
 export async function encryptWebhookSecret(secret: string): Promise<{ ciphertext: string; iv: string }> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await webhookEncryptionKey(), encoder.encode(secret));
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv) }, await webhookEncryptionKey(), toArrayBuffer(encoder.encode(secret)));
   return { ciphertext: toBase64(new Uint8Array(encrypted)), iv: toBase64(iv) };
 }
 
@@ -46,9 +52,9 @@ export async function decryptWebhookSecret(ciphertext: string, iv: string): Prom
     throw new Error("Webhook secret data is invalid.");
   }
   const plain = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: initializationVector },
+    { name: "AES-GCM", iv: toArrayBuffer(initializationVector) },
     await webhookEncryptionKey(),
-    encrypted,
+    toArrayBuffer(encrypted),
   );
   return new TextDecoder().decode(plain);
 }
@@ -57,9 +63,9 @@ export function isAllowedWebhookUrl(rawUrl: string): boolean {
   try {
     const url = new URL(rawUrl);
     const host = url.hostname.toLowerCase();
-    if (url.protocol !== "https:" || url.username || url.password || url.hash) return false;
+    if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search) return false;
     if (!host.includes(".") || host === "localhost" || host.endsWith(".localhost")) return false;
-    if ([".local", ".internal", ".lan", ".test", ".invalid"].some((suffix) => host.endsWith(suffix))) return false;
+    if ([".local", ".internal", ".lan", ".home", ".test", ".invalid"].some((suffix) => host.endsWith(suffix))) return false;
     if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) || host.startsWith("[") || host.includes(":")) return false;
     if (host === "metadata.google.internal" || host === "169.254.169.254") return false;
     return true;
@@ -70,16 +76,24 @@ export function isAllowedWebhookUrl(rawUrl: string): boolean {
 
 async function signWebhook(secret: string, timestamp: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${body}`));
+  const signature = await crypto.subtle.sign("HMAC", key, toArrayBuffer(encoder.encode(`${timestamp}.${body}`)));
   return bytesToHex(new Uint8Array(signature));
 }
 
 export async function deliverQueuedWebhooks(supabaseAdmin: AdminClient): Promise<{ delivered: number; retried: number; failed: number }> {
   const now = new Date();
+  const { data: activeSubscriptions, error: subscriptionsError } = await supabaseAdmin
+    .from("partner_webhook_subscriptions")
+    .select("id, callback_url, secret_ciphertext, secret_iv, status")
+    .eq("status", "active");
+  if (subscriptionsError) throw new Error("Webhook destinations could not be read.");
+  const activeById = new Map((activeSubscriptions ?? []).map((subscription) => [subscription.id, subscription]));
+  if (activeById.size === 0) return { delivered: 0, retried: 0, failed: 0 };
   const { data: deliveries, error } = await supabaseAdmin
     .from("partner_webhook_deliveries")
     .select("id, event_id, subscription_id, event_type, payload, status, attempt_count")
     .in("status", ["queued", "retry"])
+    .in("subscription_id", [...activeById.keys()])
     .lte("next_attempt_at", now.toISOString())
     .order("next_attempt_at")
     .limit(10);
@@ -91,19 +105,15 @@ export async function deliverQueuedWebhooks(supabaseAdmin: AdminClient): Promise
 
   for (const delivery of deliveries ?? []) {
     const nextAttempt = delivery.attempt_count + 1;
-    const { data: subscription, error: subscriptionError } = await supabaseAdmin
-      .from("partner_webhook_subscriptions")
-      .select("callback_url, secret_ciphertext, secret_iv, secret_version, status")
-      .eq("id", delivery.subscription_id)
-      .maybeSingle();
+    const subscription = activeById.get(delivery.subscription_id);
 
     let responseStatus: number | null = null;
     let errorCode: string | null = null;
     let success = false;
     let retryable = true;
 
-    if (subscriptionError || !subscription || subscription.status !== "active") {
-      errorCode = "subscription_inactive";
+    if (!subscription) {
+      errorCode = "subscription_missing";
       retryable = false;
     } else if (!isAllowedWebhookUrl(subscription.callback_url)) {
       errorCode = "destination_rejected";

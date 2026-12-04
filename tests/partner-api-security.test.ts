@@ -12,6 +12,8 @@ import {
   partnerCustomerLinkSchema,
   partnerTransferIntentSchema,
 } from "../src/lib/partner-api.schemas";
+import { isBalancedByCurrency } from "../src/lib/ledger.math";
+import { isAllowedWebhookUrl } from "../src/lib/partner-webhooks.server";
 
 describe("KitePay partner API security primitives", () => {
   test("canonicalizes the exact method, path, timestamp, nonce, and body", () => {
@@ -68,5 +70,29 @@ describe("KitePay partner API security primitives", () => {
       linkCode: "a".repeat(32),
       userId: "victim-id",
     }).success).toBe(false);
+  });
+
+  test("ledger entries balance independently for each currency", () => {
+    expect(isBalancedByCurrency([
+      { currency: "USD", side: "debit", amount: 10 },
+      { currency: "USD", side: "credit", amount: 10 },
+      { currency: "KES", side: "debit", amount: 1_000 },
+      { currency: "KES", side: "credit", amount: 1_000 },
+    ])).toBe(true);
+    expect(isBalancedByCurrency([
+      { currency: "USD", side: "debit", amount: 10 },
+      { currency: "KES", side: "credit", amount: 10 },
+    ])).toBe(false);
+    expect(isBalancedByCurrency([
+      { currency: "USD", side: "debit", amount: 10 },
+      { currency: "USD", side: "credit", amount: 9.99 },
+    ])).toBe(false);
+  });
+
+  test("webhook destinations must use public HTTPS hosts", () => {
+    expect(isAllowedWebhookUrl("https://partner.example.com/events")).toBe(true);
+    expect(isAllowedWebhookUrl("http://partner.example.com/events")).toBe(false);
+    expect(isAllowedWebhookUrl("https://127.0.0.1/events")).toBe(false);
+    expect(isAllowedWebhookUrl("https://localhost/events")).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createOneTimeLinkCode, sha256Hex } from "@/lib/partner-api.security";
+import { PARTNER_API_ENABLED } from "@/lib/partner-api.policy";
 import {
   WEALTHORA_CONTRACT_REQUIRED,
   wealthoraTransferIntentSchema,
@@ -35,6 +36,7 @@ export const getWealthoraIntegrationStatus = createServerFn({ method: "GET" })
     return {
       connected: Boolean(partner?.status === "active" && link),
       partnerConfigured: Boolean(partner),
+      linkingEnabled: Boolean(partner?.status === "active" && PARTNER_API_ENABLED),
       transfersEnabled: false,
       ...WEALTHORA_CONTRACT_REQUIRED,
     };
@@ -44,6 +46,9 @@ export const createWealthoraLinkCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
+    if (!PARTNER_API_ENABLED) {
+      return { ok: false as const, code: "RATE_LIMITING_REVIEW_REQUIRED", message: "Account linking is paused until request-limit protection is approved." };
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: partner, error: partnerError } = await supabaseAdmin
       .from("integration_partners")

@@ -1,4 +1,5 @@
 import type { Tables } from "@/integrations/supabase/types";
+import { PARTNER_API_ENABLED } from "@/lib/partner-api.policy";
 import {
   canonicalizePartnerRequest,
   isFreshPartnerTimestamp,
@@ -7,7 +8,6 @@ import {
 } from "@/lib/partner-api.security";
 
 const MAX_BODY_BYTES = 32_768;
-const PARTNER_API_RATE_LIMITING_APPROVED = false;
 
 export type PartnerAuthContext = {
   supabaseAdmin: typeof import("@/integrations/supabase/client.server").supabaseAdmin;
@@ -35,6 +35,42 @@ function jsonResponse(body: unknown, status: number, requestId: string): Respons
 
 function failure(code: string, message: string, status: number, requestId: string): Response {
   return jsonResponse({ error: { code, message }, requestId }, status, requestId);
+}
+
+async function readRequestBody(request: Request): Promise<{ bodyText: string } | { error: "too_large" | "invalid_utf8" }> {
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) return { error: "too_large" };
+  const stream = request.clone().body;
+  if (!stream) return { bodyText: "" };
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { error: "too_large" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "invalid_utf8" };
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { bodyText: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { error: "invalid_utf8" };
+  }
 }
 
 async function writeAudit(
@@ -74,10 +110,14 @@ export async function authenticatePartnerRequest(
 ): Promise<PartnerAuthResult> {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
-  const bodyText = await request.clone().text();
-  if (new TextEncoder().encode(bodyText).byteLength > MAX_BODY_BYTES) {
+  const bodyResult = await readRequestBody(request);
+  if ("error" in bodyResult && bodyResult.error === "too_large") {
     return { ok: false, response: failure("REQUEST_TOO_LARGE", "Request body exceeds 32 KB.", 413, requestId) };
   }
+  if ("error" in bodyResult) {
+    return { ok: false, response: failure("INVALID_BODY", "Request body must be valid UTF-8.", 400, requestId) };
+  }
+  const bodyText = bodyResult.bodyText;
 
   const apiKey = request.headers.get("x-kitepay-key") ?? "";
   const timestamp = request.headers.get("x-kitepay-timestamp") ?? "";
@@ -169,7 +209,7 @@ export async function authenticatePartnerRequest(
     return { ok: false, response: await auditPartnerResponse(context, request, response, "AUTHENTICATION_UNAVAILABLE") };
   }
 
-  if (!PARTNER_API_RATE_LIMITING_APPROVED) {
+  if (!PARTNER_API_ENABLED) {
     const response = failure(
       "RATE_LIMITING_REVIEW_REQUIRED",
       "Partner API access is disabled until request-limit protection is approved and enabled.",
