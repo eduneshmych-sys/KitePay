@@ -11,5 +11,6 @@
 - [ ] Assign the initial administrator after verifying the requested KitePay account exists
 - [ ] Commit the completed source changes for connected Git repository sync
 - [ ] Create a full Lovable Cloud database export (user must start the export in Project settings)
+- [ ] Document that the sandbox partner API is test-only, disabled, and unable to move funds
 - [ ] M-Pesa and bank integrations (requires licensed partner credentials)
 - [ ] Wealthora AI integration (authenticated, fail-closed API scaffolding is in place; official API contract, approved rate-limiting approach, live transfer processing, and end-to-end verification remain outstanding)

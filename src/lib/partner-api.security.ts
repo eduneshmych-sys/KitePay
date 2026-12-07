@@ -47,14 +47,14 @@ export function hexToBytes(value: string): Uint8Array | null {
 }
 
 export async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(encoder.encode(value)));
   return bytesToHex(new Uint8Array(digest));
 }
 
 export async function signPartnerRequest(secret: string, canonicalRequest: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(secret),
+    toArrayBuffer(encoder.encode(secret)),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -73,7 +73,7 @@ export async function verifyPartnerRequestSignature(
   try {
     const key = await crypto.subtle.importKey(
       "raw",
-      encoder.encode(secret),
+      toArrayBuffer(encoder.encode(secret)),
       { name: "HMAC", hash: "SHA-256" },
       false,
       ["verify"],

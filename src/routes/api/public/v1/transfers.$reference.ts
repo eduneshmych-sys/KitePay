@@ -30,8 +30,13 @@ export const Route = createFileRoute("/api/public/v1/transfers/$reference")({
         }
         return finishPartnerResponse(context, request, {
           data: {
-            ...transfer,
+            reference: transfer.reference,
+            direction: transfer.direction,
             amount: Number(transfer.amount),
+            currency: transfer.currency,
+            status: transfer.status,
+            createdAt: transfer.created_at,
+            updatedAt: transfer.updated_at,
             settlementEnabled: false,
             walletChanged: false,
           },

@@ -31,7 +31,7 @@ function fromBase64(value: string): Uint8Array | null {
 async function webhookEncryptionKey(): Promise<CryptoKey> {
   const configuredSecret = process.env["PARTNER_WEBHOOK_ENCRYPTION_KEY"];
   if (!configuredSecret) throw new Error("Webhook encryption is not configured.");
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(configuredSecret));
+  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(encoder.encode(configuredSecret)));
   return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
@@ -75,7 +75,7 @@ export function isAllowedWebhookUrl(rawUrl: string): boolean {
 }
 
 async function signWebhook(secret: string, timestamp: string, body: string): Promise<string> {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("raw", toArrayBuffer(encoder.encode(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const signature = await crypto.subtle.sign("HMAC", key, toArrayBuffer(encoder.encode(`${timestamp}.${body}`)));
   return bytesToHex(new Uint8Array(signature));
 }

@@ -48,7 +48,7 @@ export const Route = createFileRoute("/api/public/v1/transfers")({
 
         const { data: existing, error: existingError } = await context.supabaseAdmin
           .from("partner_transfer_requests")
-          .select("reference, external_customer_id, direction, amount, currency, status")
+          .select("reference, external_customer_id, direction, amount, currency, status, created_at")
           .eq("partner_id", context.partner.id)
           .eq("idempotency_key", intent.idempotencyKey)
           .maybeSingle();
@@ -73,6 +73,10 @@ export const Route = createFileRoute("/api/public/v1/transfers")({
             data: {
               reference: existing.reference,
               status: existing.status,
+              amount: Number(existing.amount),
+              currency: existing.currency,
+              direction: existing.direction,
+              createdAt: existing.created_at,
               settlementEnabled: false,
               walletChanged: false,
             },
